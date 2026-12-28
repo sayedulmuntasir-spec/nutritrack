@@ -17,23 +17,51 @@ function search(){
  hits.forEach(f=>{const b=document.createElement("button");b.className="match";b.type="button";b.innerHTML=`<strong>${f.name}</strong><small>${f.kcal} kcal · P ${f.p}g · C ${f.c}g · F ${f.f}g / 100g</small>`;b.onclick=()=>choose(f);box.appendChild(b)});
  if(!hits.length){const p=document.createElement("p");p.className="hint";p.textContent="No match. Try another spelling or add it as a custom food.";box.appendChild(p)}
 }
-function choose(f){selected=f;$("matches").innerHTML="";$("selectedFood").classList.remove("hidden");$("selectedFood").textContent=`Selected: ${f.name} — ${f.kcal} kcal / 100g`;$("kcal").value=f.kcal;$("addBtn").disabled=false}
+function unitWeight(f,unit){
+ const n=norm(f.name+" "+(f.aliases||""));
+ const defaults={
+  "boiled egg":50,"egg curry":65,"omelette":90,"atta roti":40,"paratha":80,"luchi":30,"naan":90,"mughlai paratha":180,"bakarkhani":60,
+  "banana":100,"mango":200,"guava":100,"apple":180,"orange":130,"jackfruit":30,"litchi":10,
+  "fuchka":18,"singara":65,"samosa":70,"piaju":35,"beguni":55,"alur chop":75,"chicken roll":150,"egg roll":140,
+  "chicken boti kebab":30,"beef kebab":45,"seekh kebab":60,"chicken tikka":50,"chicken chap":180,"chicken roast":220,
+  "fish fry":100,"hilsa fry":100,"roshogolla":50,"chamcham":55,"sandesh":40,"pantua":55,"jalebi":40,"jilapi":40,
+  "chitoi pitha":60,"bhapa pitha":80,"patishapta":100,"puli pitha":70,"nakshi pitha":35,"taler pitha":80,
+  "bread":28,"bun":55,"cake":70,"cream roll":65,"dates":8,"coconut water":250
+ };
+ let grams=100;
+ if(unit==="serving"){
+  if(/rice|bhat|khichuri|biryani|tehari|polao|pulao|dal|curry|bhaji|bhorta|soup|haleem|nihari|chotpoti|jhalmuri|noodles|fried rice|payesh|firni/.test(n)) grams=150;
+  else if(/drink|tea|coffee|lassi|borhani|juice|water/.test(n)) grams=250;
+  else grams=defaults[f.name.toLowerCase()]||100;
+ } else if(unit==="piece"){
+  grams=defaults[f.name.toLowerCase()]|| ( /egg/.test(n)?50:/roti/.test(n)?40:/pitha/.test(n)?70:/kebab/.test(n)?45:100);
+ }
+ return grams;
+}
+function updateQuantity(){
+ if(!selected)return;
+ const qty=Math.max(0.1,Number($("quantity").value)||1), unit=$("unit").value;
+ const grams=unit==="g"?qty:qty*unitWeight(selected,unit);
+ $("unitNote").textContent=`Estimated weight: ${Math.round(grams)} g`;
+}
+function choose(f){selected=f;$("matches").innerHTML="";$("selectedFood").classList.remove("hidden");$("selectedFood").textContent=`Selected: ${f.name} — ${f.kcal} kcal / 100g`;$("kcal").value=f.kcal;$("addBtn").disabled=false;updateQuantity()}
 function nutrient(f,g,k){return Math.round((f[k]||0)*g/100*10)/10}
 function add(){
  if(!selected)return;const date=$("logDate").value||today(), data=logs();data[date]??=[];
- const g=Math.max(1,Number($("grams").value)||100);
- data[date].push({id:Date.now()+Math.random(),meal:$("meal").value,name:selected.name,grams:g,kcal:nutrient(selected,g,"kcal"),p:nutrient(selected,g,"p"),c:nutrient(selected,g,"c"),f:nutrient(selected,g,"f"),fiber:nutrient(selected,g,"fiber")});
- localStorage.setItem(key,JSON.stringify(data));$("foodSearch").value="";$("grams").value=100;selected=null;$("selectedFood").classList.add("hidden");$("addBtn").disabled=true;render();
+ const qty=Math.max(0.1,Number($("quantity").value)||1), unit=$("unit").value;
+ const unitGrams=unit==="g"?1:unitWeight(selected,unit), g=qty*unitGrams;
+ data[date].push({id:Date.now()+Math.random(),meal:$("meal").value,name:selected.name,quantity:qty,unit,grams:g,kcal:nutrient(selected,g,"kcal"),p:nutrient(selected,g,"p"),c:nutrient(selected,g,"c"),f:nutrient(selected,g,"f"),fiber:nutrient(selected,g,"fiber")});
+ localStorage.setItem(key,JSON.stringify(data));$("foodSearch").value="";$("quantity").value=100;$("unit").value="g";$("unitNote").textContent="100 g";selected=null;$("selectedFood").classList.add("hidden");$("addBtn").disabled=true;render();
 }
 function render(){
  const date=$("logDate").value||today(), items=logs()[date]||[];
  const sum=k=>Math.round(items.reduce((a,x)=>a+(x[k]||0),0)*10)/10;
  $("totals").innerHTML=`<div><b>${Math.round(sum("kcal"))}</b><span>Calories kcal</span></div>`;
  $("macros").innerHTML=[["Protein",sum("p")],["Carbs",sum("c")],["Fat",sum("f")],["Fiber",sum("fiber")]].map(x=>`<div><b>${x[1]}g</b><span>${x[0]}</span></div>`).join("");
- $("mealLists").innerHTML=meals.map(m=>{const arr=items.filter(x=>x.meal===m);return `<div class="mealblock"><h3>${m} <small>${Math.round(arr.reduce((a,x)=>a+x.kcal,0))} kcal</small></h3>${arr.length?arr.map(x=>`<div class="entry"><div><strong>${x.name}</strong><small>${x.grams}g · ${Math.round(x.kcal)} kcal · P ${x.p}g / C ${x.c}g / F ${x.f}g</small></div><button class="delete" data-id="${x.id}" aria-label="Delete">×</button></div>`).join(""):'<p class="hint">No food added yet.</p>'}</div>`}).join("");
+ $("mealLists").innerHTML=meals.map(m=>{const arr=items.filter(x=>x.meal===m);return `<div class="mealblock"><h3>${m} <small>${Math.round(arr.reduce((a,x)=>a+x.kcal,0))} kcal</small></h3>${arr.length?arr.map(x=>`<div class="entry"><div><strong>${x.name}</strong><small>${x.quantity??x.grams}${x.unit==="g"||!x.unit?"g":x.unit} (~${Math.round(x.grams)}g) · ${Math.round(x.kcal)} kcal · P ${x.p}g / C ${x.c}g / F ${x.f}g</small></div><button class="delete" data-id="${x.id}" aria-label="Delete">×</button></div>`).join(""):'<p class="hint">No food added yet.</p>'}</div>`}).join("");
  document.querySelectorAll(".delete").forEach(b=>b.onclick=()=>{const d=logs();d[date]=(d[date]||[]).filter(x=>String(x.id)!==b.dataset.id);localStorage.setItem(key,JSON.stringify(d));render()});
 }
-$("foodSearch").addEventListener("input",search);$("addBtn").onclick=add;$("logDate").onchange=render;
+$("foodSearch").addEventListener("input",search);$("addBtn").onclick=add;$("logDate").onchange=render;$("unit").onchange=updateQuantity;$("quantity").oninput=updateQuantity;
 $("saveCustom").onclick=()=>{const name=$("customName").value.trim(), vals=["customKcal","customP","customC","customF","customFiber"].map(id=>Number($(id).value));if(!name||vals.slice(0,4).some(v=>!Number.isFinite(v)||v<0)){$("customStatus").textContent="Enter a food name and valid nutrition values.";return}
  const arr=customFoods();arr.push({name,aliases:"",kcal:vals[0],p:vals[1],c:vals[2],f:vals[3],fiber:vals[4]||0});localStorage.setItem(customKey,JSON.stringify(arr));$("customName").value="";$("customStatus").textContent="Custom food saved on this device.";};
 render();

@@ -7,7 +7,7 @@
 <label>Meal</label><select id="meal"><option>Breakfast</option><option>Morning Snack</option><option>Lunch</option><option>Afternoon Snack</option><option>Dinner</option><option>Late-night Snack</option></select>
 <label>Search food</label><input id="foodSearch" placeholder="Search: bhat, fuchka, mezban beef..." autocomplete="off"><div id="matches" class="matches"></div>
 <div id="selectedFood" class="selected hidden"></div>
-<div class="grid2"><div><label>Quantity (grams)</label><input id="grams" type="number" min="1" value="100"></div><div><label>Calories / 100g</label><input id="kcal" type="number" readonly></div></div>
+<div class="grid2"><div><label>Quantity</label><input id="quantity" type="number" min="0.1" step="0.1" value="100"></div><div><label>Unit</label><select id="unit"><option value="g">Grams (g)</option><option value="serving">Serving</option><option value="piece">Piece</option></select></div></div><div class="unitnote" id="unitNote">100 g</div><label>Calories / 100g</label><input id="kcal" type="number" readonly>
 <button id="addBtn" disabled>Add to meal</button><p class="hint">Nutrition values are estimates per 100 g. Recipes and oil amounts change the actual values.</p>
 </section>
 <section class="panel"><div class="sectionhead"><h2>Daily summary</h2><input id="logDate" type="date"></div><div class="totals" id="totals"></div><div class="macrogrid" id="macros"></div></section>
