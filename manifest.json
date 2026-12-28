@@ -1,1 +1,10 @@
-{"name": "NutriTrack", "short_name": "NutriTrack", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#06130e", "theme_color": "#07150f", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
+{
+  "name": "NutriTrack",
+  "short_name": "NutriTrack",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07110d",
+  "theme_color": "#07110d",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
