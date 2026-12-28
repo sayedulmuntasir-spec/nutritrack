@@ -1,10 +1,16 @@
 {
-  "name": "NutriTrack",
+  "name": "NutriTrack Bangladesh",
   "short_name": "NutriTrack",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#07110d",
-  "theme_color": "#07110d",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "background_color": "#f2f5f1",
+  "theme_color": "#10251e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

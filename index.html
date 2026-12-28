@@ -1,70 +1,20 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07110d">
-  <title>NutriTrack</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main class="app">
-    <header class="top">
-      <div class="brand"><span class="mark">N</span><div><h1>NutriTrack</h1><p>YOUR DAILY NUTRITION</p></div></div>
-      <div class="date" id="today"></div>
-    </header>
-
-    <section class="hero">
-      <div class="hero-head"><div><p class="eyebrow">DAILY INTAKE</p><h2>Today's progress</h2></div><span class="status">● TRACKING</span></div>
-      <div class="calories"><strong id="totalCalories">0</strong><span>kcal</span></div>
-      <div class="progress"><i id="calorieBar"></i></div>
-      <div class="goal-line"><span>Calories consumed</span><span>Goal: <b id="goalLabel">2,200</b> kcal</span></div>
-      <div class="macro-grid">
-        <div><span class="dot protein"></span><small>PROTEIN</small><b id="totalProtein">0 g</b></div>
-        <div><span class="dot carbs"></span><small>CARBS</small><b id="totalCarbs">0 g</b></div>
-        <div><span class="dot fat"></span><small>FAT</small><b id="totalFat">0 g</b></div>
-        <div><span class="dot fiber"></span><small>FIBER</small><b id="totalFiber">0 g</b></div>
-      </div>
-    </section>
-
-    <section class="panel add-panel">
-      <div class="section-title"><div><p class="eyebrow">FOOD DIARY</p><h2>Add a meal</h2></div><span class="plus">＋</span></div>
-      <label for="foodSearch">Food name</label>
-      <input id="foodSearch" type="search" placeholder="Try: boiled egg, rice, chicken..." autocomplete="off">
-      <div id="suggestions" class="suggestions" hidden></div>
-      <p class="hint" id="searchStatus">Search the Bangladesh food library by English or Banglish name. Packaged foods can also be searched online.</p>
-      <div class="selected" id="selectedFood">Choose a food from the suggestions.</div>
-      <div class="input-row">
-        <div class="quantity"><label for="quantity">Quantity</label><input id="quantity" type="number" min="0.1" step="0.1" value="1"></div>
-        <div class="unit"><label for="unit">Unit</label><select id="unit"><option value="serving">serving</option><option value="g">grams (g)</option></select></div>
-      </div>
-      <div class="preview" id="preview">Select a food to see its nutrition estimate.</div>
-      <button id="addFood" class="primary" disabled>Add to today's log <span>→</span></button>
-      <p class="hint">Nutrition values are estimates. Actual values vary by recipe, size and cooking oil.</p>
-      <details class="custom-box">
-        <summary>＋ Add a custom food</summary>
-        <div class="custom-grid">
-          <div class="wide"><label for="customName">Food name</label><input id="customName" placeholder="e.g. Homemade chicken boti kebab"></div>
-          <div><label for="customCalories">Calories (kcal)</label><input id="customCalories" type="number" min="0" step="0.1" placeholder="e.g. 180"></div>
-          <div><label for="customProtein">Protein (g)</label><input id="customProtein" type="number" min="0" step="0.1" placeholder="e.g. 20"></div>
-          <div><label for="customCarbs">Carbs (g)</label><input id="customCarbs" type="number" min="0" step="0.1" placeholder="e.g. 3"></div>
-          <div><label for="customFat">Fat (g)</label><input id="customFat" type="number" min="0" step="0.1" placeholder="e.g. 9"></div>
-          <div><label for="customFiber">Fiber (g)</label><input id="customFiber" type="number" min="0" step="0.1" placeholder="e.g. 0"></div>
-          <div><label for="customUnit">Serving unit</label><input id="customUnit" placeholder="e.g. piece or 100 g" value="serving"></div>
-        </div>
-        <button id="saveCustom" class="secondary" type="button">Save custom food</button>
-        <p class="hint">Enter nutrition values for one serving. The food will be saved on this device.</p>
-      </details>
-    </section>
-
-    <section class="panel log-panel">
-      <div class="section-title"><div><p class="eyebrow">YOUR RECORD</p><h2>Today's meals</h2></div><button id="clearDay" class="text-button">Clear day</button></div>
-      <div id="foodLog" class="food-log"><div class="empty">No food added yet. Start by adding your first meal.</div></div>
-    </section>
-    <footer>NutriTrack · Your data stays on this device</footer>
-  </main>
-  <script src="app.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251e"><title>NutriTrack Bangladesh</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"></head>
+<body><header><div><h1>NutriTrack</h1><p>Bangladesh Food & Nutrition Tracker</p></div><span class="pill">Daily log</span></header>
+<main>
+<section class="panel"><h2>Add food</h2>
+<label>Meal</label><select id="meal"><option>Breakfast</option><option>Morning Snack</option><option>Lunch</option><option>Afternoon Snack</option><option>Dinner</option><option>Late-night Snack</option></select>
+<label>Search food</label><input id="foodSearch" placeholder="Search: bhat, fuchka, mezban beef..." autocomplete="off"><div id="matches" class="matches"></div>
+<div id="selectedFood" class="selected hidden"></div>
+<div class="grid2"><div><label>Quantity (grams)</label><input id="grams" type="number" min="1" value="100"></div><div><label>Calories / 100g</label><input id="kcal" type="number" readonly></div></div>
+<button id="addBtn" disabled>Add to meal</button><p class="hint">Nutrition values are estimates per 100 g. Recipes and oil amounts change the actual values.</p>
+</section>
+<section class="panel"><div class="sectionhead"><h2>Daily summary</h2><input id="logDate" type="date"></div><div class="totals" id="totals"></div><div class="macrogrid" id="macros"></div></section>
+<section class="panel"><h2>Meals</h2><div id="mealLists"></div></section>
+<section class="panel"><h2>Add custom food</h2><p class="hint">Use this when a food is not in the database. It will be saved on this device.</p>
+<label>Food name</label><input id="customName" placeholder="e.g. Homemade chicken curry">
+<div class="grid2"><div><label>Calories / 100g</label><input id="customKcal" type="number" min="0"></div><div><label>Protein (g)</label><input id="customP" type="number" min="0" step=".1"></div><div><label>Carbs (g)</label><input id="customC" type="number" min="0" step=".1"></div><div><label>Fat (g)</label><input id="customF" type="number" min="0" step=".1"></div></div>
+<label>Fiber (g)</label><input id="customFiber" type="number" min="0" step=".1" value="0"><button id="saveCustom">Save custom food</button><div id="customStatus" class="hint"></div></section>
+<footer>Food values are approximate reference estimates, not laboratory measurements.</footer>
+</main><script src="app.js"></script></body></html>
