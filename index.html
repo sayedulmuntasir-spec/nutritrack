@@ -1,50 +1,8 @@
-<!doctype html>
-<html lang="bn">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07110d"><meta name="description" content="Personal Nutrition Tracker">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>NutriTrack</title><link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="top">
-  <div><div class="eyebrow">PERSONAL NUTRITION TRACKER</div><h1>Nutri<span>Track</span></h1></div>
-  <div class="date" id="todayLabel"></div>
-</header>
-<main>
-<section class="hero card">
-  <div class="section-head"><div><div class="muted">আজকের মোট ক্যালরি</div><div class="calories"><strong id="totalCal">0</strong><small>kcal</small></div></div><div class="ring" id="ring"><span id="progressPct">0%</span></div></div>
-  <div class="progress"><i id="progressBar"></i></div>
-  <div class="goal-line"><span>দৈনিক লক্ষ্য</span><strong><span id="goalLabel">2500</span> kcal</strong></div>
-  <div class="stats">
-    <div><b id="totalProtein">0</b><small>প্রোটিন (g)</small></div><div><b id="totalCarbs">0</b><small>কার্ব (g)</small></div><div><b id="totalFat">0</b><small>ফ্যাট (g)</small></div><div><b id="totalFiber">0</b><small>ফাইবার (g)</small></div>
-  </div>
-</section>
-<section class="section-title"><h2>আজকের খাবার</h2><button class="text-btn" id="goalBtn">লক্ষ্য পরিবর্তন</button></section>
-<div id="mealList" class="meal-list"></div>
-<section class="card add-card">
-<h2>＋ খাবার যোগ করো</h2>
-<form id="foodForm">
-  <label>খাবারের নাম<input id="foodName" required placeholder="যেমন: ২টি রুটি ও ১টি ডিম"></label>
-  <div class="two">
-    <label>Meal<select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Evening</option><option>Dinner</option><option>Snack</option></select></label>
-    <label>পরিমাণ / নোট<input id="portion" placeholder="যেমন: ২টি, মাঝারি"></label>
-  </div>
-  <div class="four">
-    <label>ক্যালরি<input id="cal" type="number" min="0" step="1" required placeholder="kcal"></label>
-    <label>প্রোটিন<input id="protein" type="number" min="0" step=".1" value="0"></label>
-    <label>কার্ব<input id="carbs" type="number" min="0" step=".1" value="0"></label>
-    <label>ফ্যাট<input id="fat" type="number" min="0" step=".1" value="0"></label>
-  </div>
-  <label>ফাইবার (g)<input id="fiber" type="number" min="0" step=".1" value="0"></label>
-  <button class="primary" type="submit">খাবার সেভ করো</button>
-  <p class="hint">পুষ্টিগুণের ঘরগুলোতে আনুমানিক হিসাব বসিয়ে সেভ করো। চাইলে আমার কাছ থেকে খাবারের হিসাব নিয়ে এখানে যোগ করতে পারো।</p>
-</form>
-</section>
-<section class="section-title"><h2>আগের দিনের হিসাব</h2><button class="text-btn" id="historyBtn">দেখাও</button></section>
-<div id="history" class="history hidden"></div>
-<footer>তোমার ডেটা এই ডিভাইসের ব্রাউজারেই সংরক্ষিত থাকে।</footer>
-</main>
-<dialog id="goalDialog"><form method="dialog" id="goalForm"><h2>দৈনিক ক্যালরি লক্ষ্য</h2><label>ক্যালরি (kcal)<input id="goalInput" type="number" min="500" max="10000"></label><div class="dialog-actions"><button class="secondary" value="cancel">বাতিল</button><button class="primary" id="saveGoal" value="default">সেভ</button></div></form></dialog>
-<script src="app.js"></script>
-</body></html>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07150f"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>NutriTrack</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="eyebrow">PERSONAL NUTRITION TRACKER</div><h1>Nutri<span>Track</span></h1><div id="today"></div></header>
+<main><section class="card"><div class="muted">আজকের মোট ক্যালরি</div><div class="big"><b id="kcal">0</b> <small>kcal</small></div><div class="bar"><i id="bar"></i></div><div class="row"><span>দৈনিক লক্ষ্য</span><b><span id="goalText">2500</span> kcal</b></div><div class="macros"><div><b id="protein">0</b><small>প্রোটিন g</small></div><div><b id="carbs">0</b><small>কার্ব g</small></div><div><b id="fat">0</b><small>ফ্যাট g</small></div><div><b id="fiber">0</b><small>ফাইবার g</small></div></div></section>
+<div class="row heading"><h2>আজকের খাবার</h2><button class="link" id="goalBtn">লক্ষ্য পরিবর্তন</button></div><div id="mealList"></div>
+<section class="card"><h2>＋ খাবার যোগ করো</h2><label>খাবারের নাম লিখে খুঁজুন</label><input id="foodSearch" placeholder="যেমন: সিদ্ধ ডিম, ভাত, রুটি, বিরিয়ানি" autocomplete="off"><div id="suggestions"></div>
+<div class="grid"><div><label>Meal</label><select id="meal"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option></select></div><div><label id="qtyLabel">পরিমাণ</label><input id="qty" type="number" min=".1" step=".1" value="1"></div></div>
+<p id="selectedInfo" class="muted">খাবার নির্বাচন করলে পুষ্টিগুণ এখানে অটোমেটিক দেখাবে।</p><div class="macros preview"><div><b id="pk">—</b><small>ক্যালরি</small></div><div><b id="pp">—</b><small>প্রোটিন</small></div><div><b id="pc">—</b><small>কার্ব</small></div><div><b id="pf">—</b><small>ফ্যাট</small></div></div><button id="addBtn" disabled>＋ খাবার Save করো</button><p class="hint">পরিমাণ বদলালে হিসাব নিজে থেকেই বদলাবে। পুষ্টিমানগুলো গড় মানের আনুমানিক হিসাব।</p></section>
+<section class="card"><div class="row"><b>নিজের খাবার যোগ করতে চাও?</b><button class="link" id="customBtn">Custom food</button></div><div id="customArea" hidden><label>খাবারের নাম</label><input id="cn" placeholder="খাবারের নাম"><div class="grid"><input id="ck" type="number" placeholder="ক্যালরি"><input id="cp" type="number" placeholder="প্রোটিন g"><input id="cc" type="number" placeholder="কার্ব g"><input id="cf" type="number" placeholder="ফ্যাট g"></div><button id="saveCustom" class="secondary">খাবার নির্বাচন করো</button></div></section></main><footer>NutriTrack · পুষ্টিগুণ আনুমানিক</footer><script src="app.js"></script></body></html>
