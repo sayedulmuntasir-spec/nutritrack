@@ -1,27 +1,12 @@
-const $=id=>document.getElementById(id);
-const today=()=>new Date().toLocaleDateString('en-CA');
-const storeKey='nutritrack_v1';
-let db=JSON.parse(localStorage.getItem(storeKey)||'{"goal":2500,"days":{}}');
-function save(){localStorage.setItem(storeKey,JSON.stringify(db))}
-function dayData(){return db.days[today()]||(db.days[today()]=[])}
-function fmt(n){return Math.round(n*10)/10}
-function render(){
- const meals=dayData(),sum=k=>meals.reduce((a,x)=>a+(Number(x[k])||0),0);
- const cal=sum('cal'),goal=db.goal||2500,pct=Math.min(100,Math.round(cal/goal*100));
- $('todayLabel').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
- $('totalCal').textContent=Math.round(cal).toLocaleString();$('goalLabel').textContent=goal.toLocaleString();
- $('progressPct').textContent=pct+'%';$('progressBar').style.width=pct+'%';
- $('ring').style.background=`conic-gradient(var(--green) ${pct*3.6}deg,#26382e 0deg)`;
- $('totalProtein').textContent=fmt(sum('protein'));$('totalCarbs').textContent=fmt(sum('carbs'));$('totalFat').textContent=fmt(sum('fat'));$('totalFiber').textContent=fmt(sum('fiber'));
- const list=$('mealList');list.innerHTML='';
- if(!meals.length){list.innerHTML='<div class="empty">আজ এখনো কোনো খাবার যোগ করা হয়নি। নিচের ফর্ম থেকে শুরু করো।</div>'}
- meals.forEach((m,i)=>{const el=document.createElement('article');el.className='meal';el.innerHTML=`<div class="meal-top"><div><div class="meal-type">${esc(m.type)}</div><div class="meal-name">${esc(m.name)}</div><div class="meal-desc">${esc(m.portion||'')}</div></div><div class="meal-cal">${fmt(m.cal)} kcal</div></div><div class="meal-bottom"><span>P ${fmt(m.protein)}g · C ${fmt(m.carbs)}g · F ${fmt(m.fat)}g · Fiber ${fmt(m.fiber)}g</span><button class="delete" data-del="${i}">মুছুন</button></div>`;list.appendChild(el)});
- list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('এই খাবারটি মুছে ফেলবে?')){dayData().splice(Number(b.dataset.del),1);save();render()}});
-}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('foodForm').addEventListener('submit',e=>{e.preventDefault();const m={name:$('foodName').value.trim(),type:$('mealType').value,portion:$('portion').value.trim(),cal:+$('cal').value,protein:+$('protein').value,carbs:+$('carbs').value,fat:+$('fat').value,fiber:+$('fiber').value};if(!m.name)return;dayData().push(m);save();e.target.reset();$('protein').value=$('carbs').value=$('fat').value=$('fiber').value=0;render();window.scrollTo({top:0,behavior:'smooth'})});
-$('goalBtn').onclick=()=>{$('goalInput').value=db.goal||2500;$('goalDialog').showModal()};
-$('goalForm').onsubmit=e=>{if(e.submitter&&e.submitter.id==='saveGoal'){e.preventDefault();db.goal=Math.max(500,+$('goalInput').value||2500);save();$('goalDialog').close();render()}};
-$('historyBtn').onclick=()=>{const box=$('history');box.classList.toggle('hidden');if(!box.classList.contains('hidden')){const dates=Object.keys(db.days).filter(d=>d!==today()).sort().reverse().slice(0,14);box.innerHTML=dates.length?dates.map(d=>{const a=db.days[d],c=a.reduce((s,x)=>s+(+x.cal||0),0);return `<div class="history-row"><span>${d}</span><b>${Math.round(c)} kcal</b></div>`}).join(''):'<span class="muted">আগের দিনের কোনো হিসাব নেই।</span>'}};
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-render();
+const foods=[
+["সিদ্ধ ডিম","টি",78,6.3,.6,5.3,0],["ভাত (সিদ্ধ)","১০০ গ্রাম",130,2.7,28.2,.3,.4],["আটার রুটি","টি",110,3.5,18,2.5,3],["পরোটা","টি",260,5,32,13,2],["ফুলকপি ভাজি","১০০ গ্রাম",85,2.5,7,5,2.5],["গরুর মাংসের বিরিয়ানি","১০০ গ্রাম",220,9,27,8,1],["গরুর মাংস রান্না","১০০ গ্রাম",250,26,2,15,0],["মুরগির মাংস রান্না","১০০ গ্রাম",190,25,2,9,0],["চিকেন শিক কাবাব","টি (মাঝারি)",150,14,4,8,.3],["অমলেট","টি",120,7,1,9,0],["কলা (মাঝারি)","টি",105,1.3,27,.4,3.1],["আলু ভর্তা","১০০ গ্রাম",135,2,20,5,2],["ডাল","১০০ গ্রাম",115,7,18,2,5],["মাছের ঝোল","১০০ গ্রাম",150,18,3,7,0],["নুডলস (১ প্যাকেট রান্না)","প্যাকেট",350,8,48,14,2],["দুধ","১০০ মিলি",61,3.2,4.8,3.3,0],["RC Lemon","২০০ মিলি",86,0,22,0,0],["পাউরুটি","স্লাইস",75,2.5,14,1,.7],["আপেল","টি",95,.5,25,.3,4.4]
+].map(a=>({name:a[0],unit:a[1],k:a[2],p:a[3],c:a[4],f:a[5],fi:a[6]}));
+const $=x=>document.getElementById(x);let selected=null,items=JSON.parse(localStorage.ntitems||"[]"),goal=+(localStorage.ntgoal||2500),date=new Date().toISOString().slice(0,10);$("today").textContent=new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+const n=x=>(Math.round(x*10)/10).toLocaleString("en-US"),calc=(f,q)=>({k:f.k*q,p:f.p*q,c:f.c*q,f:f.f*q,fi:f.fi*q});
+function pick(f){selected=f;$("foodSearch").value=f.name;$("qtyLabel").textContent="পরিমাণ ("+f.unit+")";$("selectedInfo").textContent="প্রতি "+f.unit+"-এর গড় পুষ্টিমান। পরিমাণ বদলালে হিসাব আপডেট হবে।";$("suggestions").innerHTML="";preview()}
+function preview(){if(!selected)return;let x=calc(selected,+$("qty").value||0);$("pk").textContent=n(x.k)+" kcal";$("pp").textContent=n(x.p)+" g";$("pc").textContent=n(x.c)+" g";$("pf").textContent=n(x.f)+" g";$("addBtn").disabled=+$("qty").value<=0}
+$("foodSearch").oninput=()=>{selected=null;$("addBtn").disabled=true;let q=$("foodSearch").value.trim().toLowerCase();$("suggestions").innerHTML="";if(q)foods.filter(f=>f.name.toLowerCase().includes(q)).slice(0,8).forEach(f=>{let d=document.createElement("div");d.className="suggestion";d.innerHTML=`<span>${f.name}<small>${f.unit}</small></span><b>${f.k} kcal</b>`;d.onclick=()=>pick(f);$("suggestions").append(d)})};
+$("qty").oninput=preview;
+$("addBtn").onclick=()=>{let x=calc(selected,+$("qty").value);items.push({id:Date.now(),date,meal:$("meal").value,name:selected.name,qty:+$("qty").value,unit:selected.unit,...x});localStorage.ntitems=JSON.stringify(items);$("foodSearch").value="";$("qty").value=1;selected=null;$("selectedInfo").textContent="খাবার নির্বাচন করলে পুষ্টিগুণ এখানে অটোমেটিক দেখাবে।";["pk","pp","pc","pf"].forEach(i=>$(i).textContent="—");$("addBtn").disabled=true;render()};
+function render(){let a=items.filter(x=>x.date===date),t={k:0,p:0,c:0,f:0,fi:0};a.forEach(e=>Object.keys(t).forEach(k=>t[k]+=e[k]));$("kcal").textContent=Math.round(t.k);$("goalText").textContent=goal.toLocaleString();$("protein").textContent=n(t.p);$("carbs").textContent=n(t.c);$("fat").textContent=n(t.f);$("fiber").textContent=n(t.fi);$("bar").style.width=Math.min(100,t.k/goal*100)+"%";let h="";["Breakfast","Lunch","Snack","Dinner"].forEach(m=>{let ar=a.filter(e=>e.meal===m);if(ar.length)h+=`<div class="mealgroup"><h3>${m}</h3>`+ar.map(e=>`<div class="foodrow"><div><b>${e.name}</b><small>${e.qty} ${e.unit} · P ${n(e.p)}g · C ${n(e.c)}g · F ${n(e.f)}g</small></div><b>${Math.round(e.k)} kcal <button data-id="${e.id}">×</button></b></div>`).join("")+"</div>"});$("mealList").innerHTML=h||'<div class="empty">আজ এখনো খাবার যোগ করা হয়নি।</div>';$("mealList").querySelectorAll("button").forEach(b=>b.onclick=()=>{items=items.filter(e=>e.id!==+b.dataset.id);localStorage.ntitems=JSON.stringify(items);render()})}
+$("goalBtn").onclick=()=>{let v=prompt("দৈনিক ক্যালরি লক্ষ্য",goal);if(v&&+v>0){goal=+v;localStorage.ntgoal=goal;render()}};$("customBtn").onclick=()=>{$("customArea").hidden=!$("customArea").hidden};$("saveCustom").onclick=()=>{let f={name:$("cn").value.trim(),unit:"পরিমাণ",k:+$("ck").value||0,p:+$("cp").value||0,c:+$("cc").value||0,f:+$("cf").value||0,fi:0};if(!f.name)return alert("খাবারের নাম লিখুন");pick(f);$("customArea").hidden=true};if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));render();
