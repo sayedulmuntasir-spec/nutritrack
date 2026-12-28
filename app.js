@@ -2,6 +2,7 @@
 "use strict";
 const foods = [
  {name:"Boiled egg",aliases:["boiled egg","egg boiled","shiddho dim","siddho dim"],cat:"Protein",kcal:78,p:6.3,c:.6,f:5.3,fi:0,serving:1,unit:"piece"},
+ {name:"Chicken boti kebab",aliases:["chicken boti kebab","chicken boti kabab","boti kabab","boti kebab"],cat:"Protein",kcal:180,p:20,c:3,f:9,fi:0,serving:1,unit:"piece"},
  {name:"Fried egg",aliases:["fried egg"],cat:"Protein",kcal:90,p:6.3,c:.4,f:7,fi:0,serving:1,unit:"piece"},
  {name:"Cooked rice",aliases:["rice","cooked rice","bhat"],cat:"Carbs",kcal:130,p:2.7,c:28.2,f:.3,fi:.4,serving:100,unit:"g"},
  {name:"Atta roti",aliases:["roti","atta roti"],cat:"Carbs",kcal:110,p:3.5,c:20,f:2,fi:3,serving:1,unit:"piece"},
@@ -20,6 +21,7 @@ const foods = [
  {name:"Milk",aliases:["milk"],cat:"Dairy",kcal:149,p:7.7,c:11.7,f:8,fi:0,serving:250,unit:"ml"},
  {name:"Beef biryani",aliases:["biryani","beef biryani"],cat:"Meal",kcal:220,p:8,c:28,f:8,fi:1,serving:100,unit:"g"}
 ];
+try { const saved = JSON.parse(localStorage.getItem("nutritrack_custom_foods") || "[]"); saved.forEach(f => { if (f && f.name && !foods.some(x => x.name === f.name)) foods.push(f); }); } catch (_) {}
 const $ = id => document.getElementById(id);
 let selected = null, log = [];
 const norm = s => String(s||"").toLowerCase().trim().replace(/\s+/g," ");
@@ -67,6 +69,18 @@ $("addFood").addEventListener("click",()=>{
  $("foodSearch").value="";selected=null;$("addFood").disabled=true;$("selectedFood").textContent="Food added. Choose another food."; $("preview").textContent="Select a food to see its nutrition estimate.";render();
 });
 $("clearDay").addEventListener("click",()=>{if(confirm("Clear all foods from today's log?")){log=[];render();}});
+$("saveCustom").addEventListener("click",()=>{
+ const name=$("customName").value.trim(), unit=$("customUnit").value.trim()||"serving";
+ const kcal=Number($("customCalories").value), p=Number($("customProtein").value), c=Number($("customCarbs").value), f=Number($("customFat").value), fi=Number($("customFiber").value||0);
+ if(!name){alert("Enter a food name.");return;}
+ if($("customCalories").value.trim()==="" || [kcal,p,c,f,fi].some(v=>!Number.isFinite(v)||v<0)){alert("Enter valid nutrition values (zero or more).");return;}
+ const food={name,aliases:[name.toLowerCase()],cat:"Custom",kcal,p,c,f,fi,serving:1,unit};
+ const existing=foods.findIndex(x=>norm(x.name)===norm(name)); if(existing>=0)foods.splice(existing,1);
+ foods.push(food);
+ try { const saved=JSON.parse(localStorage.getItem("nutritrack_custom_foods")||"[]"); const next=saved.filter(x=>norm(x.name)!==norm(name)); next.push(food); localStorage.setItem("nutritrack_custom_foods",JSON.stringify(next)); } catch(_){}
+ choose(food);
+ $("customName").value="";["customCalories","customProtein","customCarbs","customFat","customFiber"].forEach(id=>$(id).value="");$("customUnit").value="serving";
+});
 $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
 $("goalLabel").textContent="2,200";render();
 })();
